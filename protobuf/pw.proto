@@ -1,0 +1,21 @@
+edition = "2024";
+
+option go_package = "./pw";
+
+message EncryptedFile {
+  string signature = 1;
+  bytes salt = 2;
+  bytes payload = 4;
+}
+
+message Payload {
+  map<string, Entry> entry_map = 1;
+}
+
+message Entry {
+  string title = 1;
+  string username = 2;
+  bytes password = 3;
+  repeated string urls = 4;
+  string description = 5;
+}
