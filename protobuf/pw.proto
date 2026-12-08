@@ -5,6 +5,7 @@ option go_package = "./pw";
 message EncryptedFile {
   string signature = 1;
   bytes salt = 2;
+  bytes pw_hash = 3;
   bytes payload = 4;
 }
 
@@ -15,7 +16,7 @@ message Payload {
 message Entry {
   string title = 1;
   string username = 2;
-  bytes password = 3;
+  string password = 3;
   repeated string urls = 4;
   string description = 5;
 }
