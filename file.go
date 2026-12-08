@@ -91,6 +91,10 @@ func (e entry) proto() *pw.Entry {
 	}.Build()
 }
 
+func (e entry) String() string {
+	return e.title
+}
+
 func (e entry) manualMarshal() []byte {
 	username := []byte(e.username.get())
 	usernameLength := make([]byte, 0, 8)
