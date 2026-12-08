@@ -215,15 +215,23 @@ func (w ByteReader) Read(p []byte) (int, error) {
 }
 
 func actionPrompt(pw *passwordFile) {
-	options := []string{
-		"Search",
-		"New",
-		"Edit",
-		"Delete",
-		"Exit",
-	}
-
 	for {
+		var options []string
+		entries := slices.Collect(maps.Values(pw.entries))
+		if len(entries) == 0 {
+			options = []string{
+				"New",
+				"Exit",
+			}
+		} else {
+			options = []string{
+				"Search",
+				"New",
+				"Edit",
+				"Delete",
+				"Exit",
+			}
+		}
 		prompt := promptui.Select{
 			Label:     "Select command:",
 			Items:     options,
@@ -236,7 +244,6 @@ func actionPrompt(pw *passwordFile) {
 		}
 		switch selection {
 		case "Search":
-			entries := slices.Collect(maps.Values(pw.entries))
 			i := searchPrompt(entries)
 			if i < 0 || i > len(entries) {
 				continue
