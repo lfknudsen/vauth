@@ -19,7 +19,7 @@ type passwordFile struct {
 	signature    string
 	salt         []byte
 	passwordHash []byte
-	entries      map[string]*entry
+	entries      []entry
 	filename     string
 }
 
@@ -28,7 +28,7 @@ func newPasswordFile(salt []byte, pwHash []byte, filename string) passwordFile {
 		signature:    signature,
 		salt:         salt,
 		passwordHash: pwHash,
-		entries:      map[string]*entry{},
+		entries:      []entry{},
 		filename:     filename,
 	}
 }
@@ -36,9 +36,9 @@ func newPasswordFile(salt []byte, pwHash []byte, filename string) passwordFile {
 func (file passwordFile) proto() ([]byte, error) {
 	salt := file.salt
 	hash := file.passwordHash
-	entries := map[string]*pw.Entry{}
-	for k, v := range file.entries {
-		entries[k] = v.proto()
+	entries := make([]*pw.Entry, len(file.entries))
+	for i, entry := range file.entries {
+		entries[i] = entry.proto()
 	}
 
 	payloadBuilder := pw.Payload_builder{
@@ -70,15 +70,14 @@ type entry struct {
 	description string
 }
 
-func fromProto(protoEntry *pw.Entry) *entry {
-	output := entry{
+func fromProto(protoEntry *pw.Entry) entry {
+	return entry{
 		username:    hide(protoEntry.GetUsername()),
 		password:    hide(protoEntry.GetPassword()),
 		title:       protoEntry.GetTitle(),
 		urls:        protoEntry.GetUrls(),
 		description: protoEntry.GetDescription(),
 	}
-	return &output
 }
 
 func (e entry) proto() *pw.Entry {

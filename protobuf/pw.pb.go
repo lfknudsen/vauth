@@ -199,7 +199,7 @@ func (b0 EncryptedFile_builder) Build() *EncryptedFile {
 
 type Payload struct {
 	state               protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_EntryMap map[string]*Entry      `protobuf:"bytes,1,rep,name=entry_map,json=entryMap" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_EntryMap *[]*Entry              `protobuf:"bytes,1,rep,name=entry_map,json=entryMap"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -229,28 +229,30 @@ func (x *Payload) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *Payload) GetEntryMap() map[string]*Entry {
+func (x *Payload) GetEntryMap() []*Entry {
 	if x != nil {
-		return x.xxx_hidden_EntryMap
+		if x.xxx_hidden_EntryMap != nil {
+			return *x.xxx_hidden_EntryMap
+		}
 	}
 	return nil
 }
 
-func (x *Payload) SetEntryMap(v map[string]*Entry) {
-	x.xxx_hidden_EntryMap = v
+func (x *Payload) SetEntryMap(v []*Entry) {
+	x.xxx_hidden_EntryMap = &v
 }
 
 type Payload_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	EntryMap map[string]*Entry
+	EntryMap []*Entry
 }
 
 func (b0 Payload_builder) Build() *Payload {
 	m0 := &Payload{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_EntryMap = b.EntryMap
+	x.xxx_hidden_EntryMap = &b.EntryMap
 	return m0
 }
 
@@ -454,12 +456,9 @@ const file_protobuf_pw_proto_rawDesc = "" +
 	"\tsignature\x18\x01 \x01(\tR\tsignature\x12\x12\n" +
 	"\x04salt\x18\x02 \x01(\fR\x04salt\x12\x17\n" +
 	"\apw_hash\x18\x03 \x01(\fR\x06pwHash\x12\x18\n" +
-	"\apayload\x18\x04 \x01(\fR\apayload\"\x83\x01\n" +
-	"\aPayload\x123\n" +
-	"\tentry_map\x18\x01 \x03(\v2\x16.Payload.EntryMapEntryR\bentryMap\x1aC\n" +
-	"\rEntryMapEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x1c\n" +
-	"\x05value\x18\x02 \x01(\v2\x06.EntryR\x05value:\x028\x01\"\x8b\x01\n" +
+	"\apayload\x18\x04 \x01(\fR\apayload\".\n" +
+	"\aPayload\x12#\n" +
+	"\tentry_map\x18\x01 \x03(\v2\x06.EntryR\bentryMap\"\x8b\x01\n" +
 	"\x05Entry\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1a\n" +
@@ -467,21 +466,19 @@ const file_protobuf_pw_proto_rawDesc = "" +
 	"\x04urls\x18\x04 \x03(\tR\x04urls\x12 \n" +
 	"\vdescription\x18\x05 \x01(\tR\vdescriptionB\x06Z\x04./pwb\beditionsp\xe9\a"
 
-var file_protobuf_pw_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_protobuf_pw_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_protobuf_pw_proto_goTypes = []any{
 	(*EncryptedFile)(nil), // 0: EncryptedFile
 	(*Payload)(nil),       // 1: Payload
 	(*Entry)(nil),         // 2: Entry
-	nil,                   // 3: Payload.EntryMapEntry
 }
 var file_protobuf_pw_proto_depIdxs = []int32{
-	3, // 0: Payload.entry_map:type_name -> Payload.EntryMapEntry
-	2, // 1: Payload.EntryMapEntry.value:type_name -> Entry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	2, // 0: Payload.entry_map:type_name -> Entry
+	1, // [1:1] is the sub-list for method output_type
+	1, // [1:1] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_protobuf_pw_proto_init() }
@@ -495,7 +492,7 @@ func file_protobuf_pw_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protobuf_pw_proto_rawDesc), len(file_protobuf_pw_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

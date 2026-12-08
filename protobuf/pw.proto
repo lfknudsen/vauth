@@ -10,7 +10,7 @@ message EncryptedFile {
 }
 
 message Payload {
-  map<string, Entry> entry_map = 1;
+  repeated Entry entry_map = 1;
 }
 
 message Entry {

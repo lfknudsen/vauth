@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -44,7 +43,7 @@ func filePrompt(recent string) (filename string) {
 
 	for {
 		prompt := promptui.Select{
-			Label:     "Select command:",
+			Label:     "Select command",
 			Items:     options,
 			IsVimMode: false,
 			Size:      4,
@@ -183,9 +182,9 @@ func openFile(filename string) passwordFile {
 	var payload pw.Payload
 	err = proto.Unmarshal(content, &payload)
 	protoEntries := payload.GetEntryMap()
-	entries := map[string]*entry{}
-	for k, v := range protoEntries {
-		entries[k] = fromProto(v)
+	entries := make([]entry, len(protoEntries))
+	for i, protoEntry := range protoEntries {
+		entries[i] = fromProto(protoEntry)
 	}
 	file := passwordFile{
 		signature:    encryptedFile.GetSignature(),
@@ -215,11 +214,19 @@ func (w ByteReader) Read(p []byte) (int, error) {
 	return len(p), nil
 }
 
+func titleIndex(entries []entry, title string) int {
+	for i := range entries {
+		if entries[i].title == title {
+			return i
+		}
+	}
+	return -1
+}
+
 func actionPrompt(pw *passwordFile) {
 	for {
 		var options []string
-		entries := slices.Collect(maps.Values(pw.entries))
-		if len(entries) == 0 {
+		if len(pw.entries) == 0 {
 			options = []string{
 				"New",
 				"Exit",
@@ -234,7 +241,7 @@ func actionPrompt(pw *passwordFile) {
 			}
 		}
 		prompt := promptui.Select{
-			Label:     "Select command:",
+			Label:     "Select command",
 			Items:     options,
 			IsVimMode: false,
 			Size:      len(options),
@@ -245,41 +252,44 @@ func actionPrompt(pw *passwordFile) {
 		}
 		switch selection {
 		case "Search":
-			i := searchPrompt(entries)
-			if i < 0 || i > len(entries) {
+			i := searchPrompt(pw.entries)
+			if i < 0 || i >= len(pw.entries) {
 				continue
 			}
-			fmt.Printf("%s", entries[i])
+			fmt.Printf("%s", pw.entries[i])
 		case "New":
 			e := newEntryPrompt()
-			_, found := pw.entries[e.title]
-			if found {
+			index := titleIndex(pw.entries, e.title)
+			if index >= 0 {
 				promptText := fmt.Sprintf("An entry with title '%s' already exists. Overwrite it?", e.title)
 				shouldOverwrite := yesOrNo(promptText, false)
 				if shouldOverwrite {
-					pw.entries[e.title] = &e
+					pw.entries[index] = e
 					saveFile(pw)
 				}
 			} else {
-				pw.entries[e.title] = &e
+				pw.entries = append(pw.entries, e)
 				saveFile(pw)
 			}
 		case "Edit":
-			_ = editEntryPrompt(pw)
+			pw = editEntryPrompt(pw)
 		default:
 			return
 		}
 	}
 }
 
-func searchPrompt(entries []*entry) int {
+func searchPrompt(entries []entry) int {
 	search := promptui.Select{
-		Label:             "Choose entry:",
+		Label:             "Choose entry",
 		Items:             entries,
 		IsVimMode:         false,
 		StartInSearchMode: true,
 		Size:              5,
 		Searcher: func(input string, index int) bool {
+			if index < 0 || index >= len(entries) {
+				return false
+			}
 			if strings.Contains(entries[index].title, input) {
 				return true
 			}
@@ -291,7 +301,8 @@ func searchPrompt(entries []*entry) int {
 			return false
 		},
 	}
-	i, _, _ := search.Run()
+	i, _, err := search.Run()
+	fail("Error selecting a password entry", err)
 	return i
 }
 
@@ -395,29 +406,37 @@ func saveFile(file *passwordFile) {
 }
 
 func enterTextWithDefault(category string) string {
-	fmt.Printf("Enter %s, or leave blank to refrain from changing:\n", category)
 	inst := readline.NewInstance()
-	inst.SetPrompt(">")
+	inst.SetPrompt("> ")
+	inst.HintText = func(r []rune, i int) []rune {
+		return []rune(fmt.Sprintf("Enter %s or leave blank", category))
+	}
 	response, err := inst.Readline()
-	fail("Error entering password", err)
+	fail(fmt.Sprintf("Error entering %s", category), err)
 	response = strings.TrimSpace(response)
 	return response
 }
 
-func editEntryPrompt(file *passwordFile) *entry {
-	entries := slices.Collect(maps.Values(file.entries))
-	selection := searchPrompt(entries)
-	if selection < 0 || selection >= len(entries) {
-		return nil
+func editEntryPrompt(file *passwordFile) *passwordFile {
+	selection := searchPrompt(file.entries)
+	if selection < 0 || selection >= len(file.entries) {
+		return file
 	}
-	entry := entries[selection]
+	entry := file.entries[selection]
 	originalTitle := entry.title
 	title := enterTextWithDefault("title")
 	if title != "" {
 		if title != originalTitle {
-			_, found := file.entries[title]
+			found := false
+			for i := range file.entries {
+				if file.entries[i].title == title {
+					found = true
+					break
+				}
+			}
 			if found {
 				_, _ = fmt.Fprintf(os.Stderr, "Error editing entry title: Another entry already exists with title '%s'.\n", title)
+				return file
 			}
 		}
 		entry.title = title
@@ -443,9 +462,8 @@ func editEntryPrompt(file *passwordFile) *entry {
 		entry.urls = urls
 	}
 
-	file.entries[originalTitle] = nil
-	file.entries[entry.title] = entry
-	return entry
+	file.entries[selection] = entry
+	return file
 }
 
 func adjustWebsites(urls []string) []string {
@@ -499,7 +517,7 @@ func editWebsiteListPrompt(urls []string) []string {
 		}
 		options = []string{"Edit", "Delete", "Cancel"}
 		prompt = promptui.Select{
-			Label:     "Select command:",
+			Label:     "Select command",
 			Items:     options,
 			IsVimMode: false,
 			Size:      len(options),
