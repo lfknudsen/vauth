@@ -51,17 +51,20 @@ func filePrompt(recent string) (filename string) {
 		switch selection {
 		case "Choose file":
 
-			filename, err = dialog.File().Filter("Vauth Password File", ".vpf").SetStartDir(".").Load()
+			filename, err = dialog.File().Filter("Vauth Password File", "vpf").SetStartDir(".").Load()
 			if err != nil {
 				continue
+			}
+			if filepath.Ext(filename) != ".vpf" {
+				filename += ".vpf"
 			}
 			return filename
 		case "Create new file":
-			filename, err = dialog.File().Filter("Vauth Password File", ".vpf").SetStartDir(".").Save()
+			filename, err = dialog.File().Filter("Vauth Password File", "vpf").SetStartDir(".").Save()
 			if err != nil {
 				continue
 			}
-			if !strings.HasSuffix(filename, ".vpf") {
+			if filepath.Ext(filename) != ".vpf" {
 				filename += ".vpf"
 			}
 			createFile(filename)
