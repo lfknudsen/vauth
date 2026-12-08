@@ -85,7 +85,8 @@ func filePrompt(recent string) (filename string) {
 }
 
 func createFile(filename string) passwordFile {
-	pw := enterPassword()
+	print("Creating new file.")
+	pw := enterPassword(false)
 	print("Generating salt...")
 	salt, err := fileencrypt.GenerateSalt(fileencrypt.DefaultSaltSize)
 	fail("Error generating salt", err)
@@ -106,7 +107,7 @@ func createFile(filename string) passwordFile {
 	return outputStruct
 }
 
-func enterPassword() hiddenString {
+func enterPassword(skipCheck bool) hiddenString {
 	fmt.Println("Enter password:")
 	inst := readline.NewInstance()
 	inst.SetPrompt("*> ")
@@ -120,14 +121,17 @@ func enterPassword() hiddenString {
 		if str1 == "" {
 			continue
 		}
-		fmt.Println("Re-enter password:")
-		str2, err := inst.Readline()
-		fail("Error re-entering password", err)
-		str2 = strings.TrimSpace(str2)
-		if str1 == str2 {
-			return hide(str1)
+		if !skipCheck {
+			fmt.Println("Re-enter password:")
+			str2, err := inst.Readline()
+			fail("Error re-entering password", err)
+			str2 = strings.TrimSpace(str2)
+			if str1 != str2 {
+				_, _ = fmt.Fprintln(os.Stderr, "Passwords were not identical. Please try again.")
+				continue
+			}
 		}
-		_, _ = fmt.Fprintln(os.Stderr, "Passwords were not identical. Please try again.")
+		return hide(str1)
 	}
 }
 
@@ -174,7 +178,7 @@ func openFile(filename string) passwordFile {
 	err = proto.Unmarshal(contents, &encryptedFile)
 	fail("Error deserialising file", err)
 
-	password := enterPassword()
+	password := enterPassword(true)
 	print("Hashing password...")
 	key, err := fileencrypt.DeriveKeyArgon2(password.toBytes(), encryptedFile.GetSalt(),
 		1, 2*1024*1024, 4, 32)
@@ -422,7 +426,7 @@ func yesOrNo(msg string, defaultChoice bool) bool {
 func newEntryPrompt() entry {
 	title := enterText("title")
 	username := enterTextOrBlank("username")
-	password := enterPassword()
+	password := enterPassword(false)
 	shouldEnterWebsite := yesOrNo("Attach a URL?", true)
 	websites := make([]string, 0, 1)
 	for shouldEnterWebsite {
