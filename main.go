@@ -86,6 +86,7 @@ func createFile(filename string) passwordFile {
 	key, err := fileencrypt.DeriveKeyArgon2(pw.toBytes(), salt,
 		1, 2*1024*1024, 4, 32)
 	fail("Error hashing password", err)
+	defer fileencrypt.ZeroKey(key)
 
 	outputStruct := newPasswordFile(salt, key)
 	serialised, err := outputStruct.proto()
