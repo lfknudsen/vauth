@@ -38,13 +38,19 @@ func (file passwordFile) proto() ([]byte, error) {
 		EntryMap: entries,
 	}
 	payload := payloadBuilder.Build()
-	encryptedPayload := make([]byte, 0)
+	buffer, err := proto.Marshal(payload)
+	fail("Error marshalling payload", err)
+
+	reader := bytes.NewReader(buffer)
+	encrypted := bytes.Buffer{}
+	err = fileencrypt.EncryptStream(context.Background(), reader, &encrypted, hash)
+	fail("Error encrypting payload stream", err)
 
 	out := pw.EncryptedFile_builder{
 		Signature: &file.signature,
 		Salt:      salt,
 		PwHash:    hash,
-		Payload:   encryptedPayload,
+		Payload:   encrypted.Bytes(),
 	}.Build()
 	return proto.Marshal(out)
 }
