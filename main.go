@@ -110,11 +110,11 @@ func enterPassword() hiddenString {
 	inst.SetPrompt("*>")
 	inst.HistoryAutoWrite = false
 	inst.PasswordMask = ' '
-	hs := empty()
-	for hs.isEmpty() {
-		hs.hide(inst.Readline())
+	response := empty()
+	for response.isEmpty() {
+		response.hide(inst.Readline())
 	}
-	return hs
+	return response
 }
 
 func fail(situation string, err error) {
