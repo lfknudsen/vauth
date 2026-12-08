@@ -611,9 +611,7 @@ func editWebsiteListPrompt(urls []string) []string {
 }
 
 func getValuePrompt(e entry) (clipboardUpdated bool) {
-	for range SearchEntryListSize {
-		fmt.Println()
-	}
+	fmt.Println()
 	fmt.Printf("\033[94m%s\033[0m", e.title)
 	if e.description != "" {
 		fmt.Printf(":\n\033[1mDescription:\033[0m %s\n", e.description)
