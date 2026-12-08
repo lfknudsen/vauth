@@ -272,7 +272,13 @@ func actionPrompt(pw *passwordFile) {
 				saveFile(pw)
 			}
 		case "Edit":
-			pw = editEntryPrompt(pw)
+			changed := false
+			pw, changed = editEntryPrompt(pw)
+			if changed {
+				saveFile(pw)
+			} else {
+				fmt.Println("No changes were made.")
+			}
 		default:
 			return
 		}
@@ -302,7 +308,9 @@ func searchPrompt(entries []entry) int {
 		},
 	}
 	i, _, err := search.Run()
-	fail("Error selecting a password entry", err)
+	if err != nil {
+		return -1
+	}
 	return i
 }
 
@@ -417,10 +425,11 @@ func enterTextWithDefault(category string) string {
 	return response
 }
 
-func editEntryPrompt(file *passwordFile) *passwordFile {
+func editEntryPrompt(file *passwordFile) (*passwordFile, bool) {
+	edited := false
 	selection := searchPrompt(file.entries)
 	if selection < 0 || selection >= len(file.entries) {
-		return file
+		return file, false
 	}
 	entry := file.entries[selection]
 	originalTitle := entry.title
@@ -436,34 +445,41 @@ func editEntryPrompt(file *passwordFile) *passwordFile {
 			}
 			if found {
 				_, _ = fmt.Fprintf(os.Stderr, "Error editing entry title: Another entry already exists with title '%s'.\n", title)
-				return file
+				return file, false
 			}
 		}
+		edited = true
 		entry.title = title
 	}
 
 	usernameText := enterTextWithDefault("username")
 	if usernameText != "" {
+		edited = true
 		entry.username = hide(usernameText)
 	}
 
 	password := enterPasswordOrBlank()
 	if !password.isBlank() {
+		edited = true
 		entry.password = password
 	}
 
 	description := enterTextWithDefault("description")
 	if description != "" {
+		edited = true
 		entry.description = description
 	}
 
 	urls := adjustWebsites(entry.urls)
 	if !slices.Equal(entry.urls, urls) {
+		edited = true
 		entry.urls = urls
 	}
 
-	file.entries[selection] = entry
-	return file
+	if edited {
+		file.entries[selection] = entry
+	}
+	return file, edited
 }
 
 func adjustWebsites(urls []string) []string {
