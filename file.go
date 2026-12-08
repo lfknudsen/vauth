@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"encoding/binary"
 
 	"google.golang.org/protobuf/proto"
+
+	"github.com/gitrgoliveira/go-fileencrypt"
+	_ "github.com/gitrgoliveira/go-fileencrypt/secure"
 
 	pw "vauth/protobuf"
 )
