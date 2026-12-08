@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	pw "vauth/protobuf"
 
 	"github.com/gitrgoliveira/go-fileencrypt"
@@ -112,7 +113,8 @@ func enterPassword() hiddenString {
 	inst.PasswordMask = ' '
 	response := empty()
 	for response.isEmpty() {
-		response.hide(inst.Readline())
+		str, _ := inst.Readline()
+		response.hide(strings.TrimSpace(str))
 	}
 	return response
 }
