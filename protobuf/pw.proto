@@ -5,7 +5,6 @@ option go_package = "./pw";
 message EncryptedFile {
   string signature = 1;
   bytes salt = 2;
-  bytes pw_hash = 3;
   bytes payload = 4;
 }
 

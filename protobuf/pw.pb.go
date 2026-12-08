@@ -24,7 +24,6 @@ type EncryptedFile struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Signature   *string                `protobuf:"bytes,1,opt,name=signature"`
 	xxx_hidden_Salt        []byte                 `protobuf:"bytes,2,opt,name=salt"`
-	xxx_hidden_PwHash      []byte                 `protobuf:"bytes,3,opt,name=pw_hash,json=pwHash"`
 	xxx_hidden_Payload     []byte                 `protobuf:"bytes,4,opt,name=payload"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -74,13 +73,6 @@ func (x *EncryptedFile) GetSalt() []byte {
 	return nil
 }
 
-func (x *EncryptedFile) GetPwHash() []byte {
-	if x != nil {
-		return x.xxx_hidden_PwHash
-	}
-	return nil
-}
-
 func (x *EncryptedFile) GetPayload() []byte {
 	if x != nil {
 		return x.xxx_hidden_Payload
@@ -90,7 +82,7 @@ func (x *EncryptedFile) GetPayload() []byte {
 
 func (x *EncryptedFile) SetSignature(v string) {
 	x.xxx_hidden_Signature = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *EncryptedFile) SetSalt(v []byte) {
@@ -98,15 +90,7 @@ func (x *EncryptedFile) SetSalt(v []byte) {
 		v = []byte{}
 	}
 	x.xxx_hidden_Salt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
-}
-
-func (x *EncryptedFile) SetPwHash(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_PwHash = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
 }
 
 func (x *EncryptedFile) SetPayload(v []byte) {
@@ -114,7 +98,7 @@ func (x *EncryptedFile) SetPayload(v []byte) {
 		v = []byte{}
 	}
 	x.xxx_hidden_Payload = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
 }
 
 func (x *EncryptedFile) HasSignature() bool {
@@ -131,18 +115,11 @@ func (x *EncryptedFile) HasSalt() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
-func (x *EncryptedFile) HasPwHash() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
-}
-
 func (x *EncryptedFile) HasPayload() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
 func (x *EncryptedFile) ClearSignature() {
@@ -155,13 +132,8 @@ func (x *EncryptedFile) ClearSalt() {
 	x.xxx_hidden_Salt = nil
 }
 
-func (x *EncryptedFile) ClearPwHash() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
-	x.xxx_hidden_PwHash = nil
-}
-
 func (x *EncryptedFile) ClearPayload() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
 	x.xxx_hidden_Payload = nil
 }
 
@@ -170,7 +142,6 @@ type EncryptedFile_builder struct {
 
 	Signature *string
 	Salt      []byte
-	PwHash    []byte
 	Payload   []byte
 }
 
@@ -179,19 +150,15 @@ func (b0 EncryptedFile_builder) Build() *EncryptedFile {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Signature != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_Signature = b.Signature
 	}
 	if b.Salt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_Salt = b.Salt
 	}
-	if b.PwHash != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
-		x.xxx_hidden_PwHash = b.PwHash
-	}
 	if b.Payload != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
 		x.xxx_hidden_Payload = b.Payload
 	}
 	return m0
@@ -451,11 +418,10 @@ var File_protobuf_pw_proto protoreflect.FileDescriptor
 
 const file_protobuf_pw_proto_rawDesc = "" +
 	"\n" +
-	"\x11protobuf/pw.proto\"t\n" +
+	"\x11protobuf/pw.proto\"[\n" +
 	"\rEncryptedFile\x12\x1c\n" +
 	"\tsignature\x18\x01 \x01(\tR\tsignature\x12\x12\n" +
-	"\x04salt\x18\x02 \x01(\fR\x04salt\x12\x17\n" +
-	"\apw_hash\x18\x03 \x01(\fR\x06pwHash\x12\x18\n" +
+	"\x04salt\x18\x02 \x01(\fR\x04salt\x12\x18\n" +
 	"\apayload\x18\x04 \x01(\fR\apayload\".\n" +
 	"\aPayload\x12#\n" +
 	"\tentry_map\x18\x01 \x03(\v2\x06.EntryR\bentryMap\"\x8b\x01\n" +

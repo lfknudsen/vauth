@@ -202,7 +202,7 @@ func openFile(filename string) passwordFile {
 	file := passwordFile{
 		signature:    encryptedFile.GetSignature(),
 		salt:         encryptedFile.GetSalt(),
-		passwordHash: encryptedFile.GetPwHash(),
+		passwordHash: key,
 		entries:      entries,
 		filename:     filename,
 	}

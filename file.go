@@ -56,7 +56,6 @@ func (file passwordFile) proto() ([]byte, error) {
 	out := pw.EncryptedFile_builder{
 		Signature: &file.signature,
 		Salt:      salt,
-		PwHash:    hash,
 		Payload:   encrypted.Bytes(),
 	}.Build()
 	return proto.Marshal(out)
