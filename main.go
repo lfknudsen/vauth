@@ -317,7 +317,7 @@ func enterTextCancellable(category string) string {
 	response := ""
 	for response == "" {
 		response, err = inst.Readline()
-		fail("Error entering password", err)
+		fail(fmt.Sprintf("Error entering %s:", category), err)
 		response = strings.TrimSpace(response)
 		if response == ":cancel" {
 			return ""
@@ -331,7 +331,7 @@ func enterTextOrBlank(category string) string {
 	inst := readline.NewInstance()
 	inst.SetPrompt("> ")
 	response, err := inst.Readline()
-	fail("Error entering password", err)
+	fail(fmt.Sprintf("Error entering %s:", category), err)
 	response = strings.TrimSpace(response)
 	return response
 }
