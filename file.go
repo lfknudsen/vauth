@@ -42,14 +42,31 @@ func (file passwordFile) proto() ([]byte, error) {
 }
 
 type entry struct {
-	username hiddenString
-	password hiddenString
+	username    hiddenString
+	password    hiddenString
+	title       string
+	urls        []string
+	description string
+}
+
+func fromProto(protoEntry *pw.Entry) *entry {
+	output := entry{
+		username:    hide(protoEntry.GetUsername()),
+		password:    hide(protoEntry.GetPassword()),
+		title:       protoEntry.GetTitle(),
+		urls:        protoEntry.GetUrls(),
+		description: protoEntry.GetDescription(),
+	}
+	return &output
 }
 
 func (e entry) proto() *pw.Entry {
 	return pw.Entry_builder{
-		Username: &e.username.val,
-		Password: &e.password.val,
+		Username:    &e.username.val,
+		Password:    &e.password.val,
+		Title:       &e.title,
+		Urls:        e.urls,
+		Description: &e.description,
 	}.Build()
 }
 
