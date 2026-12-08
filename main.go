@@ -14,6 +14,7 @@ import (
 	"github.com/lmorg/readline/v4"
 	"github.com/manifoldco/promptui"
 	"github.com/sqweek/dialog"
+	"golang.org/x/crypto/argon2"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -91,7 +92,8 @@ func createFile(filename string) passwordFile {
 		_, _ = fmt.Fprintf(os.Stderr, "Error generating salt: %v\n", err)
 		os.Exit(1)
 	}
-	outputStruct := newPasswordFile(salt, pw)
+	hashed := argon2.IDKey(pw.toBytes(), salt, 1, 2*1024*1024, 4, 32)
+	outputStruct := newPasswordFile(salt, hashed)
 	serialised, err := outputStruct.proto()
 	if err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "Error serialising file: %v\n", err)
