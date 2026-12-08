@@ -28,7 +28,8 @@ var execDir = getExecDir()
 func main() {
 	filename := getRecentFile()
 	filename = filePrompt(filename)
-	openFile(filename)
+	file := openFile(filename)
+	fmt.Printf("Number of password entries: %d.\n", len(file.entries))
 }
 
 func filePrompt(recent string) (filename string) {
