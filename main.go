@@ -14,16 +14,12 @@ import (
 	"github.com/lmorg/readline/v4"
 	"github.com/manifoldco/promptui"
 	"github.com/sqweek/dialog"
-	"golang.org/x/crypto/argon2"
 	"google.golang.org/protobuf/proto"
 )
 
 func getExecDir() string {
 	executable, err := os.Executable()
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error getting executable: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error getting executable", err)
 	return filepath.Dir(executable)
 }
 
@@ -34,10 +30,7 @@ func main() {
 	filename = filePrompt(filename)
 
 	file, err := os.OpenFile(filename, os.O_RDWR|os.O_CREATE, 0600)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error opening file: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error opening file", err)
 	defer closeFile(file)
 }
 
@@ -88,22 +81,15 @@ func filePrompt(recent string) (filename string) {
 func createFile(filename string) passwordFile {
 	pw := enterPassword()
 	salt, err := fileencrypt.GenerateSalt(fileencrypt.DefaultSaltSize)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error generating salt: %v\n", err)
-		os.Exit(1)
-	}
-	hashed := argon2.IDKey(pw.toBytes(), salt, 1, 2*1024*1024, 4, 32)
-	outputStruct := newPasswordFile(salt, hashed)
+	fail("Error generating salt", err)
+	key, err := fileencrypt.DeriveKeyArgon2(pw.toBytes(), salt,
+		1, 2*1024*1024, 4, 32)
+	fail("Error hashing password", err)
+	outputStruct := newPasswordFile(salt, key)
 	serialised, err := outputStruct.proto()
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error serialising file: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error serialising file", err)
 	err = os.WriteFile(filename, serialised, 0600)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error writing file", err)
 	return outputStruct
 }
 
@@ -123,33 +109,22 @@ func enterPassword() hiddenString {
 
 func fail(situation string, err error) {
 	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "%s%v\n", situation, err)
+		_, _ = fmt.Fprintf(os.Stderr, "%s: %v\n", situation, err)
 		os.Exit(1)
 	}
 }
 
 func openFile(filename string) passwordFile {
 	contents, err := os.ReadFile(filename)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error opening file: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error opening file", err)
 	encryptedFile := pw.EncryptedFile{}
 	err = proto.Unmarshal(contents, &encryptedFile)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error deserialising file: %v\n", err)
-		os.Exit(1)
-	}
-
+	fail("Error deserialising file", err)
 	password := enterPassword()
 	key, err := fileencrypt.DeriveKeyArgon2(password.toBytes(), encryptedFile.GetSalt(),
 		1, 2*1024*1024, 4, 32)
 	defer fileencrypt.ZeroKey(key)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error deriving key: %v\n", err)
-		os.Exit(1)
-	}
-
+	fail("Error deriving key", err)
 	content := make([]byte, 0, 1024000)
 	defer fileencrypt.ZeroKey(content)
 	writer := ByteWriter{
@@ -157,10 +132,7 @@ func openFile(filename string) passwordFile {
 	}
 	reader := bytes.NewReader(encryptedFile.GetPayload())
 	err = fileencrypt.DecryptStream(context.Background(), reader, writer, key)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "Error decrypting stream: %v\n", err)
-		os.Exit(1)
-	}
+	fail("Error decrypting stream", err)
 	var payload pw.Payload
 	err = proto.Unmarshal(content, &payload)
 	protoEntries := payload.GetEntryMap()
