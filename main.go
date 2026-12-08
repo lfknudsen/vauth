@@ -298,7 +298,7 @@ func enterText(category string) string {
 func enterTextCancellable(category string) string {
 	fmt.Printf("Enter %s, or \":cancel\" to cancel:\n", category)
 	inst := readline.NewInstance()
-	inst.SetPrompt(">")
+	inst.SetPrompt("> ")
 	var err error
 	response := ""
 	for response == "" {
@@ -315,7 +315,7 @@ func enterTextCancellable(category string) string {
 func enterTextOrBlank(category string) string {
 	fmt.Printf("Enter %s or leave blank:\n", category)
 	inst := readline.NewInstance()
-	inst.SetPrompt(">")
+	inst.SetPrompt("> ")
 	response, err := inst.Readline()
 	fail("Error entering password", err)
 	response = strings.TrimSpace(response)
@@ -325,11 +325,12 @@ func enterTextOrBlank(category string) string {
 func yesOrNo(msg string, defaultChoice bool) bool {
 	fmt.Println(msg)
 	inst := readline.NewInstance()
-	promptText := "Y/n"
 	if defaultChoice {
-		promptText = "y/N"
+		fmt.Println(msg + " [Y/n]")
+	} else {
+		fmt.Println(msg + " [y/N]")
 	}
-	inst.SetPrompt(promptText)
+	inst.SetPrompt("> ")
 	for {
 		response, err := inst.Readline()
 		fail("Error understanding user input", err)
