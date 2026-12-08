@@ -82,14 +82,18 @@ func createFile(filename string) passwordFile {
 	pw := enterPassword()
 	salt, err := fileencrypt.GenerateSalt(fileencrypt.DefaultSaltSize)
 	fail("Error generating salt", err)
+
 	key, err := fileencrypt.DeriveKeyArgon2(pw.toBytes(), salt,
 		1, 2*1024*1024, 4, 32)
 	fail("Error hashing password", err)
+
 	outputStruct := newPasswordFile(salt, key)
 	serialised, err := outputStruct.proto()
 	fail("Error serialising file", err)
+
 	err = os.WriteFile(filename, serialised, 0600)
 	fail("Error writing file", err)
+
 	return outputStruct
 }
 
@@ -117,14 +121,17 @@ func fail(situation string, err error) {
 func openFile(filename string) passwordFile {
 	contents, err := os.ReadFile(filename)
 	fail("Error opening file", err)
+
 	encryptedFile := pw.EncryptedFile{}
 	err = proto.Unmarshal(contents, &encryptedFile)
 	fail("Error deserialising file", err)
+
 	password := enterPassword()
 	key, err := fileencrypt.DeriveKeyArgon2(password.toBytes(), encryptedFile.GetSalt(),
 		1, 2*1024*1024, 4, 32)
 	defer fileencrypt.ZeroKey(key)
 	fail("Error deriving key", err)
+
 	content := make([]byte, 0, 1024000)
 	defer fileencrypt.ZeroKey(content)
 	writer := ByteWriter{
@@ -133,6 +140,7 @@ func openFile(filename string) passwordFile {
 	reader := bytes.NewReader(encryptedFile.GetPayload())
 	err = fileencrypt.DecryptStream(context.Background(), reader, writer, key)
 	fail("Error decrypting stream", err)
+
 	var payload pw.Payload
 	err = proto.Unmarshal(content, &payload)
 	protoEntries := payload.GetEntryMap()
