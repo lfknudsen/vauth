@@ -104,7 +104,8 @@ func enterPassword() hiddenString {
 	inst.PasswordMask = ' '
 	response := empty()
 	for response.isEmpty() {
-		str, _ := inst.Readline()
+		str, err := inst.Readline()
+		fail("Error entering password", err)
 		response.hide(strings.TrimSpace(str))
 	}
 	return response
