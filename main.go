@@ -92,7 +92,7 @@ func createFile(filename string) passwordFile {
 	fail("Error hashing password", err)
 	defer fileencrypt.ZeroKey(key)
 
-	outputStruct := newPasswordFile(salt, key)
+	outputStruct := newPasswordFile(salt, key, filename)
 	serialised, err := outputStruct.proto()
 	fail("Error serialising file", err)
 
@@ -222,7 +222,11 @@ func actionPrompt(pw *passwordFile) {
 				shouldOverwrite := yesOrNo(promptText, false)
 				if shouldOverwrite {
 					pw.entries[e.title] = e
+					saveFile(pw)
 				}
+			} else {
+				pw.entries[e.title] = e
+				saveFile(pw)
 			}
 		}
 	}
@@ -341,4 +345,11 @@ func newEntryPrompt() *entry {
 		description: description,
 	}
 	return &e
+}
+
+func saveFile(file *passwordFile) {
+	buffer, err := file.proto()
+	fail("Error while serialising password file structure to binary format", err)
+	err = os.WriteFile(file.filename, buffer, 0644)
+	fail("Error while writing password file to disk", err)
 }

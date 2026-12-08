@@ -20,14 +20,16 @@ type passwordFile struct {
 	salt         []byte
 	passwordHash []byte
 	entries      map[string]*entry
+	filename     string
 }
 
-func newPasswordFile(salt []byte, pwHash []byte) passwordFile {
+func newPasswordFile(salt []byte, pwHash []byte, filename string) passwordFile {
 	return passwordFile{
 		signature:    signature,
 		salt:         salt,
 		passwordHash: pwHash,
 		entries:      map[string]*entry{},
+		filename:     filename,
 	}
 }
 
