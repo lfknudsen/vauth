@@ -49,8 +49,10 @@ func filePrompt(recent string) (filename string) {
 			IsVimMode: false,
 			Size:      4,
 		}
-		_, selection, _ := prompt.Run()
-		var err error
+		_, selection, err := prompt.Run()
+		if err != nil {
+			os.Exit(0)
+		}
 		switch selection {
 		case "Choose file":
 
@@ -228,8 +230,10 @@ func actionPrompt(pw *passwordFile) {
 			IsVimMode: false,
 			Size:      len(options),
 		}
-		_, selection, _ := prompt.Run()
-
+		_, selection, err := prompt.Run()
+		if err != nil {
+			return
+		}
 		switch selection {
 		case "Search":
 			entries := slices.Collect(maps.Values(pw.entries))
@@ -254,6 +258,8 @@ func actionPrompt(pw *passwordFile) {
 			}
 		case "Edit":
 			_ = editEntryPrompt(pw)
+		default:
+			return
 		}
 	}
 }
