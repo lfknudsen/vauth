@@ -297,10 +297,10 @@ func searchPrompt(entries []*entry) int {
 func enterText(category string) string {
 	fmt.Printf("Enter %s:\n", category)
 	inst := readline.NewInstance()
-	inst.SetPrompt(">")
+	inst.SetPrompt("> ")
 	var err error
 	response := ""
-	for response != "" {
+	for response == "" {
 		response, err = inst.Readline()
 		fail("Error entering password", err)
 		response = strings.TrimSpace(response)
