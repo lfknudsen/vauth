@@ -109,7 +109,7 @@ func createFile(filename string) passwordFile {
 func enterPassword() hiddenString {
 	fmt.Println("Enter password:")
 	inst := readline.NewInstance()
-	inst.SetPrompt("*>")
+	inst.SetPrompt("*> ")
 	inst.HistoryAutoWrite = false
 	inst.PasswordMask = ' '
 	response := empty()
@@ -125,7 +125,7 @@ func enterPasswordOrBlank() hiddenString {
 	for {
 		fmt.Println("Enter password or leave blank to not change:")
 		inst := readline.NewInstance()
-		inst.SetPrompt("*>")
+		inst.SetPrompt("*> ")
 		inst.HistoryAutoWrite = false
 		inst.PasswordMask = ' '
 		str1, err := inst.Readline()
