@@ -549,7 +549,7 @@ func editWebsiteListPrompt(urls []string) []string {
 		cancelOption := "[Cancel]"
 		options := append(urls, cancelOption)
 		prompt := promptui.Select{
-			Label: fmt.Sprintf("Select website to edit, or %s to finish making changes:",
+			Label: fmt.Sprintf("Select website to edit, or %s to finish making changes",
 				cancelOption),
 			Items:     options,
 			IsVimMode: false,
