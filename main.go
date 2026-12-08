@@ -390,7 +390,7 @@ func saveFile(file *passwordFile) {
 	buffer, err := file.proto()
 	fail("Error while serialising password file structure to binary format", err)
 	err = os.WriteFile(file.filename, buffer, 0644)
-	fail("Error while writing password file to disk", err)
+	fail(fmt.Sprintf("Error while writing password file '%s' to disk", file.filename), err)
 }
 
 func enterTextWithDefault(category string) string {
