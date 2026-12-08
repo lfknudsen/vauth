@@ -31,12 +31,6 @@ func main() {
 	openFile(filename)
 }
 
-func closeFile(file *os.File) {
-	if file != nil {
-		_ = file.Close()
-	}
-}
-
 func filePrompt(recent string) (filename string) {
 	options := make([]string, 0, 4)
 	if recent != "" {
