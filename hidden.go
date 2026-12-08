@@ -9,7 +9,7 @@ type hiddenString struct {
 
 // String is overridden to prevent the backing string from being printed
 func (hs *hiddenString) String() string {
-	return "<---string--->"
+	return "<hidden>"
 }
 
 // get reveals the hidden backing string.
