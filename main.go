@@ -471,7 +471,7 @@ func adjustWebsites(urls []string) []string {
 func adjustWebsiteListPrompt() string {
 	options := []string{"Add", "Edit", "Done"}
 	prompt := promptui.Select{
-		Label:     "Do what with websites:",
+		Label:     "Do what with websites",
 		Items:     options,
 		IsVimMode: false,
 		Size:      len(options),
