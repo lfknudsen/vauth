@@ -76,9 +76,11 @@ func filePrompt(recent string) (filename string) {
 
 func createFile(filename string) passwordFile {
 	pw := enterPassword()
+	print("Generating salt...")
 	salt, err := fileencrypt.GenerateSalt(fileencrypt.DefaultSaltSize)
 	fail("Error generating salt", err)
 
+	print("Hashing password...")
 	key, err := fileencrypt.DeriveKeyArgon2(pw.toBytes(), salt,
 		1, 2*1024*1024, 4, 32)
 	fail("Error hashing password", err)
@@ -115,6 +117,10 @@ func fail(situation string, err error) {
 	}
 }
 
+func print(msg ...any) {
+	fmt.Println(msg...)
+}
+
 func openFile(filename string) passwordFile {
 	contents, err := os.ReadFile(filename)
 	fail("Error opening file", err)
@@ -124,6 +130,7 @@ func openFile(filename string) passwordFile {
 	fail("Error deserialising file", err)
 
 	password := enterPassword()
+	print("Hashing password...")
 	key, err := fileencrypt.DeriveKeyArgon2(password.toBytes(), encryptedFile.GetSalt(),
 		1, 2*1024*1024, 4, 32)
 	defer fileencrypt.ZeroKey(key)
@@ -135,6 +142,8 @@ func openFile(filename string) passwordFile {
 		out: &content,
 	}
 	reader := bytes.NewReader(encryptedFile.GetPayload())
+
+	print("Decrypting payload...")
 	err = fileencrypt.DecryptStream(context.Background(), reader, writer, key)
 	fail("Error decrypting stream", err)
 
