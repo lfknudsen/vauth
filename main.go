@@ -112,13 +112,23 @@ func enterPassword() hiddenString {
 	inst.SetPrompt("*> ")
 	inst.HistoryAutoWrite = false
 	inst.PasswordMask = ' '
-	response := empty()
-	for response.isEmpty() {
-		str, err := inst.Readline()
+	for {
+		str1, err := inst.Readline()
 		fail("Error entering password", err)
-		response.hide(strings.TrimSpace(str))
+
+		str1 = strings.TrimSpace(str1)
+		if str1 == "" {
+			continue
+		}
+		fmt.Println("Re-enter password:")
+		str2, err := inst.Readline()
+		fail("Error re-entering password", err)
+		str2 = strings.TrimSpace(str2)
+		if str1 == str2 {
+			return hide(str1)
+		}
+		_, _ = fmt.Fprintln(os.Stderr, "Passwords were not identical. Please try again.")
 	}
-	return response
 }
 
 func enterPasswordOrBlank() hiddenString {
