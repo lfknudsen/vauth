@@ -279,6 +279,27 @@ func actionPrompt(pw *passwordFile) {
 			} else {
 				fmt.Println("No changes were made.")
 			}
+		case "Delete":
+			i := searchPrompt(pw.entries)
+			if i < 0 || i >= len(pw.entries) {
+				continue
+			}
+			promptText := fmt.Sprintf("\033[91mDelete '\033[0m\033[93m%s\033[0m\033[91m'?\033[0m",
+				pw.entries[i].title)
+			shouldDelete := yesOrNo(promptText, false)
+			if shouldDelete {
+				if i == 0 && len(pw.entries) == 1 {
+					pw.entries = []entry{}
+				} else if i == 0 && len(pw.entries) > 1 {
+					pw.entries = pw.entries[1:]
+				} else if i == len(pw.entries)-1 {
+					pw.entries = pw.entries[:len(pw.entries)]
+				} else {
+					pw.entries = append(pw.entries[:i], pw.entries[i+1:]...)
+				}
+				fmt.Println("Deleted entry.")
+				saveFile(pw)
+			}
 		default:
 			return
 		}
