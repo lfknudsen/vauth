@@ -117,6 +117,30 @@ func enterPassword() hiddenString {
 	return response
 }
 
+func enterPasswordOrBlank() hiddenString {
+	for {
+		fmt.Println("Enter password or leave blank to not change:")
+		inst := readline.NewInstance()
+		inst.SetPrompt("*>")
+		inst.HistoryAutoWrite = false
+		inst.PasswordMask = ' '
+		str1, err := inst.Readline()
+		fail("Error entering password", err)
+		str1 = strings.TrimSpace(str1)
+		if str1 == "" {
+			return empty()
+		}
+		fmt.Println("Re-enter password:")
+		str2, err := inst.Readline()
+		fail("Error re-entering password", err)
+		str2 = strings.TrimSpace(str2)
+		if str1 == str2 {
+			return hide(str1)
+		}
+		_, _ = fmt.Fprintln(os.Stderr, "Passwords were not identical. Please try again.")
+	}
+}
+
 func fail(situation string, err error) {
 	if err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "%s: %v\n", situation, err)
@@ -221,13 +245,15 @@ func actionPrompt(pw *passwordFile) {
 				promptText := fmt.Sprintf("An entry with title '%s' already exists. Overwrite it?", e.title)
 				shouldOverwrite := yesOrNo(promptText, false)
 				if shouldOverwrite {
-					pw.entries[e.title] = e
+					pw.entries[e.title] = &e
 					saveFile(pw)
 				}
 			} else {
-				pw.entries[e.title] = e
+				pw.entries[e.title] = &e
 				saveFile(pw)
 			}
+		case "Edit":
+			_ = editEntryPrompt(pw)
 		}
 	}
 }
@@ -321,7 +347,7 @@ func yesOrNo(msg string, defaultChoice bool) bool {
 	}
 }
 
-func newEntryPrompt() *entry {
+func newEntryPrompt() entry {
 	title := enterText("title")
 	username := enterTextOrBlank("username")
 	password := enterPassword()
@@ -344,7 +370,7 @@ func newEntryPrompt() *entry {
 		urls:        websites,
 		description: description,
 	}
-	return &e
+	return e
 }
 
 func saveFile(file *passwordFile) {
@@ -352,4 +378,138 @@ func saveFile(file *passwordFile) {
 	fail("Error while serialising password file structure to binary format", err)
 	err = os.WriteFile(file.filename, buffer, 0644)
 	fail("Error while writing password file to disk", err)
+}
+
+func enterTextWithDefault(category string) string {
+	fmt.Printf("Enter %s, or leave blank to refrain from changing:\n", category)
+	inst := readline.NewInstance()
+	inst.SetPrompt(">")
+	response, err := inst.Readline()
+	fail("Error entering password", err)
+	response = strings.TrimSpace(response)
+	return response
+}
+
+func editEntryPrompt(file *passwordFile) *entry {
+	entries := slices.Collect(maps.Values(file.entries))
+	selection := searchPrompt(entries)
+	if selection < 0 || selection >= len(entries) {
+		return nil
+	}
+	entry := entries[selection]
+	originalTitle := entry.title
+	title := enterTextWithDefault("title")
+	if title != "" {
+		if title != originalTitle {
+			_, found := file.entries[title]
+			if found {
+				_, _ = fmt.Fprintf(os.Stderr, "Error editing entry title: Another entry already exists with title '%s'.\n", title)
+			}
+		}
+		entry.title = title
+	}
+
+	usernameText := enterTextWithDefault("username")
+	if usernameText != "" {
+		entry.username = hide(usernameText)
+	}
+
+	password := enterPasswordOrBlank()
+	if !password.isBlank() {
+		entry.password = password
+	}
+
+	description := enterTextWithDefault("description")
+	if description != "" {
+		entry.description = description
+	}
+
+	urls := adjustWebsites(entry.urls)
+	if !slices.Equal(entry.urls, urls) {
+		entry.urls = urls
+	}
+
+	file.entries[originalTitle] = nil
+	file.entries[entry.title] = entry
+	return entry
+}
+
+func adjustWebsites(urls []string) []string {
+	for {
+		adjustment := adjustWebsiteListPrompt()
+		switch adjustment {
+		case "Add":
+			newWebsite := enterTextCancellable("website URL")
+			if newWebsite != "" {
+				urls = append(urls, newWebsite)
+			}
+		case "Edit":
+			urls = editWebsiteListPrompt(urls)
+		case "Done":
+			return urls
+		default:
+			_, _ = fmt.Fprintf(os.Stderr, "Unrecognised command for adjusting website list: %s", adjustment)
+			continue
+		}
+	}
+}
+
+func adjustWebsiteListPrompt() string {
+	options := []string{"Add", "Edit", "Done"}
+	prompt := promptui.Select{
+		Label:     "Do what with websites:",
+		Items:     options,
+		IsVimMode: false,
+		Size:      len(options),
+	}
+	_, selection, err := prompt.Run()
+	fail("Error selecting a command for website addition/editing", err)
+	return selection
+}
+
+func editWebsiteListPrompt(urls []string) []string {
+	for {
+		cancelOption := "[Cancel]"
+		options := append(urls, cancelOption)
+		prompt := promptui.Select{
+			Label: fmt.Sprintf("Select website to edit, or %s to finish making changes:",
+				cancelOption),
+			Items:     options,
+			IsVimMode: false,
+			Size:      len(options),
+		}
+		i, websiteSelection, err := prompt.Run()
+		fail("Error selecting a website to edit", err)
+		if websiteSelection == cancelOption {
+			return urls
+		}
+		options = []string{"Edit", "Delete", "Cancel"}
+		prompt = promptui.Select{
+			Label:     "Select command:",
+			Items:     options,
+			IsVimMode: false,
+			Size:      len(options),
+		}
+		_, selection, err := prompt.Run()
+		fail("Error selecting a command to enact on a chosen website", err)
+		switch selection {
+		case "Edit":
+			edit := enterTextWithDefault("website URL")
+			if edit != "" {
+				urls[i] = edit
+			}
+		case "Delete":
+			if i == 0 && len(urls) == 1 {
+				urls = []string{}
+			} else if i == 0 && len(urls) > 1 {
+				urls = urls[1:]
+			} else if i == len(urls)-1 {
+				urls = urls[:len(urls)-1]
+			} else {
+				urls = append(urls[:i], urls[i+1:]...)
+			}
+		default:
+			continue
+		}
+	}
 }
