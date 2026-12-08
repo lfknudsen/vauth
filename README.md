@@ -9,6 +9,18 @@ The Vauth password file (.vpf) is encrypted at rest using Argon2id file
 encryption, adhering to RFC standards for salt and password hashing
 strength.
 
+![Example](docs/example1.png)
+
+![Example](docs/example2.png)
+
+![Example](docs/example3.png)
+
+![Example](docs/example4.png)
+
+![Example](docs/example5.png)
+
+![Example](docs/example6.png)
+
 ## Setup
 
 ```
