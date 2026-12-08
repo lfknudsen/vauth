@@ -301,7 +301,7 @@ func enterTextCancellable(category string) string {
 	inst.SetPrompt(">")
 	var err error
 	response := ""
-	for response != "" {
+	for response == "" {
 		response, err = inst.Readline()
 		fail("Error entering password", err)
 		response = strings.TrimSpace(response)
