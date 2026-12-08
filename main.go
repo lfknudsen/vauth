@@ -171,6 +171,8 @@ func print(msg ...any) {
 }
 
 func openFile(filename string) passwordFile {
+	print("Opening password file.")
+
 	contents, err := os.ReadFile(filename)
 	fail("Error opening file", err)
 
@@ -280,6 +282,7 @@ func actionPrompt(pw *passwordFile) {
 				fmt.Println("Nothing was copied to clipboard.")
 			}
 		case "New":
+			fmt.Println()
 			e := newEntryPrompt()
 			index := titleIndex(pw.entries, e.title)
 			if index >= 0 {
@@ -294,6 +297,7 @@ func actionPrompt(pw *passwordFile) {
 				saveFile(pw)
 			}
 		case "Edit":
+			fmt.Println()
 			changed := false
 			pw, changed = editEntryPrompt(pw)
 			if changed {
@@ -351,6 +355,7 @@ func searchPrompt(entries []entry) int {
 		},
 	}
 	i, _, err := search.Run()
+	fmt.Println()
 	if err != nil {
 		return -1
 	}
