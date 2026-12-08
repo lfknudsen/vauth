@@ -323,7 +323,6 @@ func enterTextOrBlank(category string) string {
 }
 
 func yesOrNo(msg string, defaultChoice bool) bool {
-	fmt.Println(msg)
 	inst := readline.NewInstance()
 	if defaultChoice {
 		fmt.Println(msg + " [Y/n]")
