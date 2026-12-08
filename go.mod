@@ -12,6 +12,7 @@ require (
 
 require (
 	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf // indirect
+	github.com/atotto/clipboard v0.1.4
 	github.com/chzyer/readline v0.0.0-20180603132655-2972be24d48e // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/lmorg/murex v0.0.0-20250115225944-b4c429617fd4 // indirect

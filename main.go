@@ -10,6 +10,7 @@ import (
 	"strings"
 	pw "vauth/protobuf"
 
+	"github.com/atotto/clipboard"
 	"github.com/gitrgoliveira/go-fileencrypt"
 	_ "github.com/gitrgoliveira/go-fileencrypt/secure"
 	"github.com/lmorg/readline/v4"
@@ -17,6 +18,8 @@ import (
 	"github.com/sqweek/dialog"
 	"google.golang.org/protobuf/proto"
 )
+
+const SearchEntryListSize = 5
 
 func getExecDir() string {
 	executable, err := os.Executable()
@@ -233,7 +236,7 @@ func actionPrompt(pw *passwordFile) {
 			}
 		} else {
 			options = []string{
-				"Search",
+				"Find",
 				"New",
 				"Edit",
 				"Delete",
@@ -251,12 +254,17 @@ func actionPrompt(pw *passwordFile) {
 			return
 		}
 		switch selection {
-		case "Search":
+		case "Find":
 			i := searchPrompt(pw.entries)
 			if i < 0 || i >= len(pw.entries) {
 				continue
 			}
-			fmt.Printf("%s", pw.entries[i])
+			clipboardUpdated := getValuePrompt(pw.entries[i])
+			if clipboardUpdated {
+				fmt.Println("Clipboard updated.")
+			} else {
+				fmt.Println("Nothing was copied to clipboard.")
+			}
 		case "New":
 			e := newEntryPrompt()
 			index := titleIndex(pw.entries, e.title)
@@ -312,7 +320,7 @@ func searchPrompt(entries []entry) int {
 		Items:             entries,
 		IsVimMode:         false,
 		StartInSearchMode: true,
-		Size:              5,
+		Size:              SearchEntryListSize,
 		Searcher: func(input string, index int) bool {
 			if index < 0 || index >= len(entries) {
 				return false
@@ -580,5 +588,58 @@ func editWebsiteListPrompt(urls []string) []string {
 		default:
 			continue
 		}
+	}
+}
+
+func getValuePrompt(e entry) (clipboardUpdated bool) {
+	for range SearchEntryListSize {
+		fmt.Println()
+	}
+	fmt.Printf("\033[94m%s\033[0m", e.title)
+	if e.description != "" {
+		fmt.Printf(":\n\033[1mDescription:\033[0m %s\n", e.description)
+	} else {
+		fmt.Println()
+	}
+	fmt.Print("\033[1mUsername:\033[0m ")
+	if e.username.isBlank() {
+		fmt.Println("<none>")
+	} else {
+		fmt.Println(e.username.get())
+	}
+	fmt.Print("\033[1mPassword:\033[0m ")
+	if e.password.isBlank() {
+		fmt.Println("<none>")
+	} else {
+		fmt.Println(e.password.String())
+	}
+	fmt.Println()
+
+	options := []string{"Copy password", "Copy username", "Cancel"}
+	prompt := promptui.Select{
+		Label:     "Select an option",
+		Items:     options,
+		IsVimMode: false,
+		Size:      len(options),
+	}
+	_, selection, err := prompt.Run()
+	if err != nil {
+		return false
+	}
+	switch selection {
+	case "Copy password":
+		if !e.password.isBlank() {
+			clipboard.WriteAll(e.password.get())
+			return true
+		}
+		return false
+	case "Copy username":
+		if !e.username.isBlank() {
+			clipboard.WriteAll(e.username.get())
+			return true
+		}
+		return false
+	default:
+		return false
 	}
 }
