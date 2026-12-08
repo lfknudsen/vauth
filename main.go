@@ -163,6 +163,18 @@ func openFile(filename string) passwordFile {
 	}
 	var payload pw.Payload
 	err = proto.Unmarshal(content, &payload)
+	protoEntries := payload.GetEntryMap()
+	entries := map[string]*entry{}
+	for k, v := range protoEntries {
+		entries[k] = fromProto(v)
+	}
+	file := passwordFile{
+		signature:    encryptedFile.GetSignature(),
+		salt:         encryptedFile.GetSalt(),
+		passwordHash: encryptedFile.GetPwHash(),
+		entries:      entries,
+	}
+	return file
 }
 
 type ByteWriter struct {
@@ -182,10 +194,3 @@ func (w ByteReader) Read(p []byte) (int, error) {
 	*w.out = append(*w.out, p...)
 	return len(p), nil
 }
-
-/*
-salt = []byte(rand.Text())
-	argon2.Key()
-	hashedPassword = argon2.IDKey(hs.toBytes(), salt, 1, 2*1024*1024, 4, 32)
-	return
-*/

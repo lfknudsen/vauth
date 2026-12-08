@@ -14,7 +14,7 @@ type passwordFile struct {
 	signature    string
 	salt         []byte
 	passwordHash []byte
-	entries      map[string]entry
+	entries      map[string]*entry
 }
 
 func newPasswordFile(salt []byte, pwHash []byte) passwordFile {
@@ -22,7 +22,7 @@ func newPasswordFile(salt []byte, pwHash []byte) passwordFile {
 		signature:    signature,
 		salt:         salt,
 		passwordHash: pwHash,
-		entries:      map[string]entry{},
+		entries:      map[string]*entry{},
 	}
 }
 
