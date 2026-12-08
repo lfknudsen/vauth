@@ -192,6 +192,7 @@ func openFile(filename string) passwordFile {
 		salt:         encryptedFile.GetSalt(),
 		passwordHash: encryptedFile.GetPwHash(),
 		entries:      entries,
+		filename:     filename,
 	}
 	return file
 }
