@@ -28,10 +28,7 @@ var execDir = getExecDir()
 func main() {
 	filename := getRecentFile()
 	filename = filePrompt(filename)
-
-	file, err := os.OpenFile(filename, os.O_RDWR|os.O_CREATE, 0600)
-	fail("Error opening file", err)
-	defer closeFile(file)
+	openFile(filename)
 }
 
 func closeFile(file *os.File) {
