@@ -2,9 +2,10 @@ package main
 
 import (
 	"encoding/binary"
-	"vauth/protobuf"
 
 	"google.golang.org/protobuf/proto"
+
+	pw "vauth/protobuf"
 )
 
 var signature = string(":vauth:")
@@ -13,30 +14,37 @@ type passwordFile struct {
 	signature    string
 	salt         []byte
 	passwordHash []byte
-	entries      []entry
+	entries      map[string]entry
 }
 
-func newPasswordFile(salt []byte, pwHash hiddenString) passwordFile {
+func newPasswordFile(salt []byte, pwHash []byte) passwordFile {
 	return passwordFile{
 		signature:    signature,
 		salt:         salt,
-		passwordHash: pwHash.toBytes(),
-		entries:      []entry{},
+		passwordHash: pwHash,
+		entries:      map[string]entry{},
 	}
 }
 
 func (file passwordFile) proto() ([]byte, error) {
-	salt := string(file.salt)
-	hash := string(file.passwordHash)
-	entries := make([]*pw.Entry, 0, len(file.entries))
-	for _, e := range file.entries {
-		entries = append(entries, e.proto())
+	salt := file.salt
+	hash := file.passwordHash
+	entries := map[string]*pw.Entry{}
+	for k, v := range file.entries {
+		entries[k] = v.proto()
 	}
-	out := pw.File_builder{
+
+	payloadBuilder := pw.Payload_builder{
+		EntryMap: entries,
+	}
+	payload := payloadBuilder.Build()
+	encryptedPayload := make([]byte, 0)
+
+	out := pw.EncryptedFile_builder{
 		Signature: &file.signature,
-		Salt:      &salt,
-		Hash:      &hash,
-		Entries:   entries,
+		Salt:      salt,
+		PwHash:    hash,
+		Payload:   encryptedPayload,
 	}.Build()
 	return proto.Marshal(out)
 }
